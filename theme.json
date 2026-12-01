@@ -1,0 +1,18 @@
+{
+  "name": "tomos-photofeed",
+  "display_name": "Tomos Photo Feed",
+  "version": "0.1.2",
+  "description": "写真を全幅で時系列に並べる写真SNS風のテーマです。一覧はタイトルを縦に並べます。",
+  "author": "Mine sakisaka",
+  "requires_tomos": "1.1.15",
+  "supports": {
+    "navigation": true,
+    "breadcrumbs": true,
+    "tags": true,
+    "search": true,
+    "rss": true,
+    "favicon": true,
+    "ogp": true,
+    "responsive": true
+  }
+}
