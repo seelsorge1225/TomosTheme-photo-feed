@@ -1,0 +1,406 @@
+/* Tomos Photo Feed — 写真SNS風テーマ
+   ホーム: 全幅写真 + 本文抜粋 + 右寄せの小さな日付 + 区切り線
+   一覧  : タイトルを縦に並べるリスト
+   JavaScript・外部読み込みは使用していません。 */
+
+@font-face {
+  font-family: "Pacifico";
+  src: url("Pacifico-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --gothic: "Hiragino Sans", "Yu Gothic", Meiryo, "Noto Sans CJK JP", system-ui, sans-serif;
+  --paper: #ffffff;
+  --ink: #1f2328;
+  --muted: #6b7280;
+  --rule: #e3e5e8;
+  --accent: #1f2328;
+  --surface: #f3f4f6;
+  --tile-1: #e8eef6;
+  --tile-2: #f3e9e4;
+  --tile-3: #e6f0e8;
+  --tile-4: #f1ecf6;
+  --tile-5: #f6f1dd;
+  --tile-6: #e3eff0;
+  --tile-ink: #2b3138;
+  --feed-width: 680px;
+  --photo-gap: 8px; /* ホームの写真の左右余白 */
+  --photo-radius: 14px; /* 写真の角の丸み。0 で角丸なし */
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121416;
+    --ink: #e8eaed;
+    --muted: #9aa0a6;
+    --rule: #2a2e33;
+    --accent: #e8eaed;
+    --surface: #1c1f23;
+    --tile-1: #1f2a38;
+    --tile-2: #38271f;
+    --tile-3: #1f3226;
+    --tile-4: #2d2438;
+    --tile-5: #383320;
+    --tile-6: #1f3335;
+    --tile-ink: #e8eaed;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.75 var(--gothic);
+  overflow-wrap: anywhere;
+}
+
+a { color: inherit; text-underline-offset: .2em; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+h1, h2, h3, p { margin-block: 0; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- ヘッダー / フッター ---------- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+
+.site-header-inner {
+  width: min(100%, var(--feed-width));
+  margin-inline: auto;
+  padding: 1.1rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .15rem 1rem;
+}
+
+.site-title {
+  font-family: "Pacifico", var(--gothic);
+  font-size: calc(1.15rem + 4pt);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: .04em;
+  text-decoration: none;
+}
+
+.site-brand { display: flex; flex-direction: column; min-width: 0; }
+
+.site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .1rem 1rem;
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+.site-header nav a { text-decoration: none; }
+.site-header nav a:hover { color: var(--ink); text-decoration: underline; }
+
+.site-footer {
+  width: min(100%, var(--feed-width));
+  margin: 2.5rem auto 0;
+  padding: 1rem 1rem 2.5rem;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem 1.1rem;
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+/* ---------- ホーム: 写真フィード ---------- */
+
+.feed {
+  width: min(100%, var(--feed-width));
+  margin: 0 auto;
+}
+
+.feed:empty { display: none; }
+
+.post + .post {
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.post-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 写真は列の幅いっぱい（スマホでは画面端まで） */
+.post-photo {
+  display: block;
+  width: calc(100% - var(--photo-gap) * 2); /* 左右に余白 */
+  margin-inline: var(--photo-gap);
+  height: auto;
+  border-radius: var(--photo-radius);
+}
+
+.post-text {
+  display: block;
+  padding: .85rem 1rem 0;
+  font-size: .95rem;
+  line-height: 1.8;
+}
+
+.post-text:empty { display: none; }
+
+.post-link:hover .post-text { color: var(--muted); }
+
+.post-date {
+  display: block;
+  padding: .45rem 1rem 0;
+  text-align: right;
+  font-size: .72rem;
+  line-height: 1.4;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+
+.feed-more {
+  width: min(100%, var(--feed-width));
+  margin: 1.6rem auto 0;
+  padding: 0 1rem;
+  text-align: center;
+  font-size: .9rem;
+}
+
+.feed-more a {
+  display: block;
+  padding: .7rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.feed-more a:hover { background: var(--surface); }
+
+/* ---------- 本文ページ / 一覧ページ共通 ---------- */
+
+.reading {
+  width: min(100%, var(--feed-width));
+  margin: 1.4rem auto;
+  padding-inline: 1rem;
+}
+
+.reading h1 { line-height: 1.4; margin: .5em 0 .4em; font-size: 1.5rem; }
+.page-meta { font-size: .8rem; color: var(--muted); }
+.breadcrumbs { font-size: .8rem; color: var(--muted); }
+.breadcrumbs a { text-decoration: none; }
+
+.home-content:empty { display: none; }
+
+.prose { line-height: 1.85; }
+.prose > * + * { margin-top: 1em; }
+.prose img { display: block; width: 100%; height: auto; border-radius: var(--photo-radius); }
+.prose pre { overflow-x: auto; padding: 1em; background: var(--surface); }
+.prose .youtube-embed { aspect-ratio: 16 / 9; }
+.prose iframe { max-width: 100%; }
+.prose .youtube-embed iframe { display: block; width: 100%; height: 100%; border: 0; }
+.prose table { display: block; overflow-x: auto; border-collapse: collapse; }
+.prose th, .prose td { padding: .3em .6em; border: 1px solid var(--rule); }
+.prose blockquote { margin-inline: 0; padding-left: 1em; border-left: 3px solid var(--rule); color: var(--muted); }
+.wiki-link { text-decoration-thickness: .08em; }
+
+.page-tags, .tag-index ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page-tags a, .tag-link {
+  display: inline-block;
+  padding: .1rem .7rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-size: .82rem;
+  text-decoration: none;
+}
+
+/* ---------- 一覧: タイトルを縦に並べる（初期テーマと同じ素朴なリスト） ---------- */
+
+.page-list-items { margin: 1rem 0 0; }
+.page-list-items li { margin: .2rem 0; }
+
+.folder-page-summary { font-size: .78rem; color: var(--muted); }
+
+.folder-pagination {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 1fr) auto minmax(4.5rem, 1fr);
+  align-items: center;
+  gap: .8rem;
+  margin-top: 1.2rem;
+  font-size: .82rem;
+}
+
+.folder-pagination > a, .folder-pagination > span {
+  padding: .4rem .65rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.folder-pagination-prev { justify-self: start; }
+.folder-pagination-next { justify-self: end; }
+.folder-pagination .is-disabled { color: var(--muted); }
+
+.folder-pagination-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.folder-pagination-pages a, .folder-pagination-pages span {
+  display: grid;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 .25rem;
+  place-items: center;
+  border-radius: 50%;
+  text-decoration: none;
+}
+
+.folder-pagination-pages span[aria-current="page"] { color: var(--paper); background: var(--accent); }
+.folder-pagination-ellipsis { color: var(--muted); }
+
+@media (max-width: 560px) {
+  .folder-pagination { grid-template-columns: 1fr 1fr; }
+  .folder-pagination-pages { grid-column: 1 / -1; grid-row: 1; }
+}
+
+/* ---------- タグ・検索: タイトルの下に説明/抜粋 ---------- */
+
+.tag-page-list, .search-results {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+
+.tag-page-list li, .search-results li {
+  padding: .9rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.tag-page-list a, .search-results a { font-weight: 700; text-decoration: none; }
+.tag-page-list a:hover, .search-results a:hover { text-decoration: underline; }
+.tag-page-list p, .search-results p { margin-top: .25rem; font-size: .9rem; color: var(--muted); }
+
+.search-form { display: flex; gap: .6rem; margin: 1rem 0; }
+.search-form label { align-self: center; font-size: .85rem; color: var(--muted); }
+.search-form input[type="search"] {
+  flex: 1;
+  min-width: 0;
+  padding: .6rem .8rem;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.search-form button {
+  padding: .6rem 1rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--paper);
+  font: inherit;
+  cursor: pointer;
+}
+.search-summary { font-size: .85rem; color: var(--muted); }
+
+/* ---------- PC表示のみ: ホームの投稿をタイル状に並べる ----------
+   列数は画面の横幅に応じて自動で増減します（1列の最小幅は --tile-min）。 */
+
+@media (min-width: 900px) {
+  :root {
+    --tile-min: 260px;
+    --tile-gap: 20px;
+  }
+
+  .feed {
+    width: min(100% - 3rem, 1280px);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--tile-min), 1fr));
+    gap: 1.6rem var(--tile-gap);
+    align-items: stretch; /* 同じ段の投稿は高さを揃える */
+    padding-top: 1.4rem;
+  }
+
+  .post + .post {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .post {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding-bottom: .8rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* 写真は正方形にトリミングして揃える */
+  .post-photo {
+    width: 100%;
+    margin-inline: 0;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .post-link { flex: 1; }
+
+  /* 抜粋が短くても常に4行分の高さを確保し、4行を超える分は省略する */
+  .post-text,
+  .post-text:empty {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+    height: calc(.88rem * 1.7 * 4 + .85rem);
+    padding-inline: .2rem;
+    font-size: .88rem;
+    line-height: 1.7;
+  }
+
+  .post-date { padding-inline: .2rem; }
+
+  .feed-more { width: min(100% - 3rem, 420px); }
+
+  /* ヘッダー・フッターもタイルの幅に揃える */
+  .site-header-inner,
+  .site-footer { width: min(100% - 3rem, 1280px); padding-inline: 0; }
+}

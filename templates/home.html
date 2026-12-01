@@ -1,0 +1,14 @@
+<h1 class="visually-hidden">{{ site.name }}</h1>
+<section class="feed" aria-label="新着の投稿">
+  {{# list.latest_items }}
+  <article class="post">
+    <a class="post-link" href="{{ url }}">
+      {{# image_url }}<img class="post-photo" src="{{ image_url }}" alt="{{ image_alt }}" loading="lazy" decoding="async">{{/ image_url }}
+      <span class="visually-hidden">{{ title }}</span>
+      <span class="post-text">{{ excerpt }}</span>
+    </a>
+    {{# date }}<time class="post-date" datetime="{{ date }}">{{ date_display }}</time>{{/ date }}
+  </article>
+  {{/ list.latest_items }}
+</section>
+<p class="feed-more"><a href="{{ nav.all_url }}">すべての投稿を見る</a></p>
